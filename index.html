@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringkas Materi – Peringkas Materi Kuliah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --ink: #1b2540;
+    --muted: #5a6480;
+    --line: #d9deea;
+    --accent: #0f6e8c;
+    --accent-ink: #ffffff;
+    --marker: #ffe27a;
+    --error: #a12d2d;
+    --error-bg: #fbeaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12182b;
+      --surface: #1b2340;
+      --ink: #eef1f8;
+      --muted: #a2abc4;
+      --line: #323c5e;
+      --accent: #5cc3e0;
+      --accent-ink: #0b1224;
+      --marker: #7a6a1c;
+      --error: #ffb4b4;
+      --error-bg: #3b1d24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Figtree", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h1 span { background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 .15em; }
+  .lead { color: var(--muted); margin: 0 0 2rem; max-width: 52ch; }
+  label { display: block; font-weight: 700; margin-bottom: .4rem; }
+  textarea, select {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .75rem .85rem;
+  }
+  textarea { min-height: 220px; resize: vertical; }
+  textarea:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; margin: .35rem 0 1.25rem; }
+  .row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; }
+  button {
+    font: inherit; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink);
+    border: 0; border-radius: 8px;
+    padding: .8rem 1.4rem; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  #hasil, #galat { margin-top: 2rem; }
+  #galat {
+    background: var(--error-bg); color: var(--error);
+    border-radius: 8px; padding: .85rem 1rem;
+  }
+  #hasil {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--marker);
+    border-radius: 8px;
+    padding: 1.25rem 1.4rem;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  #hasil p { margin: 0 0 .8rem; }
+  #hasil ul { margin: 0 0 .8rem; padding-left: 1.3rem; }
+  #hasil strong { background: linear-gradient(transparent 60%, var(--marker) 60%); font-weight: 600; }
+  .salin { margin-top: .5rem; background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: .5rem 1rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ringkas materi kuliah <span>dalam hitungan detik</span></h1>
+  <p class="lead">Tempel catatan atau bacaan kuliahmu, pilih gaya ringkasan, lalu AI akan merangkum intinya.</p>
+
+  <label for="materi">Materi kuliah</label>
+  <textarea id="materi" placeholder="Tempel materi di sini, misalnya penjelasan tentang konsep big data…"></textarea>
+  <div class="meta"><span>Minimal 50 karakter</span><span id="hitung">0 / 8000</span></div>
+
+  <div class="row">
+    <div>
+      <label for="gaya">Gaya ringkasan</label>
+      <select id="gaya">
+        <option value="poin">Poin-poin</option>
+        <option value="paragraf">Paragraf singkat</option>
+        <option value="latihan">Ringkasan + pertanyaan latihan</option>
+      </select>
+    </div>
+    <button id="tombol" type="button">Ringkas sekarang</button>
+  </div>
+
+  <div id="galat" role="alert" hidden></div>
+  <section id="hasil" aria-live="polite" hidden></section>
+  <button id="salin" class="salin" type="button" hidden>Salin ringkasan</button>
+</main>
+
+<script>
+  const materi = document.getElementById("materi");
+  const gaya = document.getElementById("gaya");
+  const tombol = document.getElementById("tombol");
+  const hitung = document.getElementById("hitung");
+  const galat = document.getElementById("galat");
+  const hasil = document.getElementById("hasil");
+  const salin = document.getElementById("salin");
+  let teksMentah = "";
+
+  materi.addEventListener("input", () => {
+    hitung.textContent = materi.value.length + " / 8000";
+  });
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Konversi markdown sederhana (poin dan **tebal**) menjadi HTML yang aman.
+  function render(teks) {
+    const baris = esc(teks).split("\n");
+    let html = "", dalamList = false;
+    for (const b of baris) {
+      const t = b.trim();
+      const bold = (x) => x.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      if (/^[-*•]\s+/.test(t)) {
+        if (!dalamList) { html += "<ul>"; dalamList = true; }
+        html += "<li>" + bold(t.replace(/^[-*•]\s+/, "")) + "</li>";
+      } else {
+        if (dalamList) { html += "</ul>"; dalamList = false; }
+        if (t) html += "<p>" + bold(t.replace(/^#+\s*/, "")) + "</p>";
+      }
+    }
+    if (dalamList) html += "</ul>";
+    return html;
+  }
+
+  function tampilkanGalat(pesan) {
+    galat.textContent = pesan;
+    galat.hidden = false;
+    hasil.hidden = true;
+    salin.hidden = true;
+  }
+
+  tombol.addEventListener("click", async () => {
+    galat.hidden = true;
+    if (materi.value.trim().length < 50) {
+      return tampilkanGalat("Tempelkan materi minimal 50 karakter.");
+    }
+    tombol.disabled = true;
+    tombol.textContent = "Sedang meringkas…";
+    try {
+      const r = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ materi: materi.value, gaya: gaya.value }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Terjadi kesalahan.");
+      teksMentah = data.hasil;
+      hasil.innerHTML = render(data.hasil);
+      hasil.hidden = false;
+      salin.hidden = false;
+    } catch (e) {
+      tampilkanGalat(e.message || "Tidak bisa terhubung ke server.");
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = "Ringkas sekarang";
+    }
+  });
+
+  salin.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(teksMentah);
+      salin.textContent = "Tersalin";
+      setTimeout(() => (salin.textContent = "Salin ringkasan"), 1500);
+    } catch (e) {
+      salin.textContent = "Gagal menyalin";
+    }
+  });
+</script>
+</body>
+</html>
