@@ -6,32 +6,36 @@
 <title>Ringkas Materi – Peringkas Materi Kuliah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f4f6fa;
-    --surface: #ffffff;
+    --paper: #ffffff;
     --ink: #1b2540;
     --muted: #5a6480;
     --line: #d9deea;
+    --rule: #e8ecf4;
     --accent: #0f6e8c;
     --accent-ink: #ffffff;
     --marker: #ffe27a;
     --error: #a12d2d;
     --error-bg: #fbeaea;
+    --shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgba(27, 37, 64, .35);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #12182b;
-      --surface: #1b2340;
+      --paper: #1b2340;
       --ink: #eef1f8;
       --muted: #a2abc4;
       --line: #323c5e;
+      --rule: #252e4d;
       --accent: #5cc3e0;
       --accent-ink: #0b1224;
-      --marker: #7a6a1c;
+      --marker: rgba(255, 216, 77, .38);
       --error: #ffb4b4;
       --error-bg: #3b1d24;
+      --shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgba(0, 0, 0, .8);
     }
   }
   * { box-sizing: border-box; }
@@ -39,149 +43,279 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Figtree", system-ui, sans-serif;
-    line-height: 1.55;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
-  h1 span { background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 .15em; }
-  .lead { color: var(--muted); margin: 0 0 2rem; max-width: 52ch; }
-  label { display: block; font-weight: 700; margin-bottom: .4rem; }
-  textarea, select {
-    width: 100%;
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+
+  header { margin-bottom: 2.25rem; max-width: 760px; }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    font-weight: 800;
+    margin: 0 0 1rem;
+  }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 0; max-width: 46ch; }
+
+  .studio { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .studio { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+  .panel {
+    background: var(--paper);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: .85rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+    min-height: 3.4rem;
+  }
+  .panel-head h2 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  .panel-body { padding: 1.1rem; }
+
+  /* Kolom materi bergaris seperti buku catatan */
+  textarea {
+    display: block; width: 100%;
+    min-height: 300px;
+    resize: vertical;
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 0 .9rem;
     font: inherit;
+    font-family: "Literata", Georgia, serif;
+    font-size: 1rem;
+    line-height: 2rem;
     color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: .75rem .85rem;
+    background-color: transparent;
+    background-image: repeating-linear-gradient(transparent 0, transparent calc(2rem - 1px), var(--rule) calc(2rem - 1px), var(--rule) 2rem);
+    background-attachment: local;
   }
-  textarea { min-height: 220px; resize: vertical; }
-  textarea:focus-visible, select:focus-visible, button:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
+  textarea::placeholder { color: var(--muted); opacity: .8; }
+  textarea:focus { outline: none; }
+  .ruang:focus-within { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+
+  .batas { display: flex; align-items: center; gap: .75rem; margin: .9rem 0 1.25rem; color: var(--muted); font-size: .875rem; }
+  .bar { flex: 1; height: 6px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .2s; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
+  legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+  .pilihan { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pilihan label { position: relative; cursor: pointer; }
+  .pilihan input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .pilihan span {
+    display: block;
+    padding: .5rem .95rem;
+    border: 1.5px solid var(--line);
+    border-radius: 99px;
+    font-size: .95rem;
+    transition: background .15s, border-color .15s, color .15s;
   }
-  .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; margin: .35rem 0 1.25rem; }
-  .row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
-  .row > div { flex: 1 1 220px; }
-  button {
-    font: inherit; font-weight: 700;
+  .pilihan input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .pilihan input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .aksi { display: flex; flex-wrap: wrap; gap: .75rem; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .utama {
     background: var(--accent); color: var(--accent-ink);
-    border: 0; border-radius: 8px;
-    padding: .8rem 1.4rem; cursor: pointer;
+    border: 0; padding: .85rem 1.5rem; font-weight: 700; font-size: 1.05rem;
   }
-  button:disabled { opacity: .6; cursor: wait; }
-  #hasil, #galat { margin-top: 2rem; }
-  #galat {
-    background: var(--error-bg); color: var(--error);
-    border-radius: 8px; padding: .85rem 1rem;
+  .utama:disabled { opacity: .65; cursor: wait; }
+  .kedua {
+    background: transparent; color: var(--accent);
+    border: 1.5px solid var(--accent); padding: .8rem 1.1rem; font-weight: 600;
   }
+  .kecil { padding: .4rem .8rem; font-size: .875rem; }
+
+  /* Panel hasil */
+  .hasil-wrap { min-height: 300px; }
+  .kosong { color: var(--muted); max-width: 34ch; margin: 2.5rem auto; text-align: center; }
+  .kosong strong { color: var(--ink); }
   #hasil {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-left: 5px solid var(--marker);
-    border-radius: 8px;
-    padding: 1.25rem 1.4rem;
-    font-family: "Source Serif 4", Georgia, serif;
+    font-family: "Literata", Georgia, serif;
     font-size: 1.05rem;
-    line-height: 1.7;
+    line-height: 1.75;
   }
-  #hasil p { margin: 0 0 .8rem; }
-  #hasil ul { margin: 0 0 .8rem; padding-left: 1.3rem; }
-  #hasil strong { background: linear-gradient(transparent 60%, var(--marker) 60%); font-weight: 600; }
-  .salin { margin-top: .5rem; background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: .5rem 1rem; }
+  #hasil p { margin: 0 0 .9rem; }
+  #hasil ul, #hasil ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+  #hasil li { margin-bottom: .4rem; padding-left: .2rem; }
+  #hasil li::marker { color: var(--accent); }
+  #hasil h3 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-size: 1.15rem; margin: 1.5rem 0 .6rem; font-weight: 600;
+  }
+  #hasil strong {
+    font-weight: 600;
+    background: linear-gradient(transparent 58%, var(--marker) 58%) no-repeat 0 0 / 0% 100%;
+    animation: sapu .55s ease-out var(--d, 0s) forwards;
+  }
+  @keyframes sapu { to { background-size: 100% 100%; } }
+
+  .rangka { display: grid; gap: .8rem; padding: .5rem 0; }
+  .rangka i {
+    display: block; height: .9rem; border-radius: 6px;
+    background: linear-gradient(90deg, var(--rule) 25%, var(--line) 50%, var(--rule) 75%);
+    background-size: 200% 100%;
+    animation: kilau 1.3s linear infinite;
+  }
+  .rangka i:nth-child(1) { width: 92%; } .rangka i:nth-child(2) { width: 78%; }
+  .rangka i:nth-child(3) { width: 86%; } .rangka i:nth-child(4) { width: 55%; }
+  @keyframes kilau { to { background-position: -200% 0; } }
+
+  #galat { background: var(--error-bg); color: var(--error); border-radius: 10px; padding: .9rem 1rem; font-weight: 600; }
   [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hasil strong { animation: none; background-size: 100% 100%; }
+    .rangka i { animation: none; }
+    .bar i { transition: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Ringkas materi kuliah <span>dalam hitungan detik</span></h1>
-  <p class="lead">Tempel catatan atau bacaan kuliahmu, pilih gaya ringkasan, lalu AI akan merangkum intinya.</p>
+<div class="wrap">
+  <header>
+    <h1>Ringkas materi kuliah tanpa begadang.</h1>
+    <p class="lead">Tempel catatan atau bacaanmu, pilih gaya ringkasan, dan AI akan menyorot intinya untukmu.</p>
+  </header>
 
-  <label for="materi">Materi kuliah</label>
-  <textarea id="materi" placeholder="Tempel materi di sini, misalnya penjelasan tentang konsep big data…"></textarea>
-  <div class="meta"><span>Minimal 50 karakter</span><span id="hitung">0 / 8000</span></div>
+  <div class="studio">
+    <section class="panel" aria-labelledby="judul-materi">
+      <div class="panel-head">
+        <h2 id="judul-materi">Materi kuliah</h2>
+        <button id="contoh" class="kedua kecil" type="button">Pakai contoh materi</button>
+      </div>
+      <div class="panel-body">
+        <div class="ruang">
+          <textarea id="materi" maxlength="8000" aria-label="Materi kuliah" placeholder="Tempel materi di sini, misalnya penjelasan tentang konsep big data…"></textarea>
+        </div>
+        <div class="batas">
+          <div class="bar" aria-hidden="true"><i id="isi"></i></div>
+          <span id="hitung">0 / 8000</span>
+        </div>
 
-  <div class="row">
-    <div>
-      <label for="gaya">Gaya ringkasan</label>
-      <select id="gaya">
-        <option value="poin">Poin-poin</option>
-        <option value="paragraf">Paragraf singkat</option>
-        <option value="latihan">Ringkasan + pertanyaan latihan</option>
-      </select>
-    </div>
-    <button id="tombol" type="button">Ringkas sekarang</button>
+        <fieldset>
+          <legend>Gaya ringkasan</legend>
+          <div class="pilihan">
+            <label><input type="radio" name="gaya" value="poin" checked><span>Poin-poin</span></label>
+            <label><input type="radio" name="gaya" value="paragraf"><span>Paragraf singkat</span></label>
+            <label><input type="radio" name="gaya" value="latihan"><span>Plus soal latihan</span></label>
+          </div>
+        </fieldset>
+
+        <div class="aksi">
+          <button id="tombol" class="utama" type="button">Ringkas sekarang</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="judul-hasil">
+      <div class="panel-head">
+        <h2 id="judul-hasil">Ringkasan</h2>
+        <button id="salin" class="kedua kecil" type="button" hidden>Salin ringkasan</button>
+      </div>
+      <div class="panel-body hasil-wrap" aria-live="polite">
+        <p class="kosong" id="kosong">Ringkasanmu akan muncul di sini. Tempel materi di sebelah, lalu klik <strong>Ringkas sekarang</strong>.</p>
+        <div class="rangka" id="rangka" hidden><i></i><i></i><i></i><i></i></div>
+        <div id="galat" role="alert" hidden></div>
+        <div id="hasil" hidden></div>
+      </div>
+    </section>
   </div>
-
-  <div id="galat" role="alert" hidden></div>
-  <section id="hasil" aria-live="polite" hidden></section>
-  <button id="salin" class="salin" type="button" hidden>Salin ringkasan</button>
-</main>
+</div>
 
 <script>
-  const materi = document.getElementById("materi");
-  const gaya = document.getElementById("gaya");
-  const tombol = document.getElementById("tombol");
-  const hitung = document.getElementById("hitung");
-  const galat = document.getElementById("galat");
-  const hasil = document.getElementById("hasil");
-  const salin = document.getElementById("salin");
+  const $ = (id) => document.getElementById(id);
+  const materi = $("materi"), tombol = $("tombol"), hitung = $("hitung"), isi = $("isi");
+  const kosong = $("kosong"), rangka = $("rangka"), galat = $("galat"), hasil = $("hasil"), salin = $("salin");
   let teksMentah = "";
 
-  materi.addEventListener("input", () => {
-    hitung.textContent = materi.value.length + " / 8000";
+  const CONTOH = "Big data adalah kumpulan data yang sangat besar, beragam, dan bertumbuh cepat sehingga sulit diolah dengan alat pengolah data konvensional. Karakteristiknya dikenal sebagai 5V: volume (jumlah data sangat besar), velocity (kecepatan data masuk), variety (ragam bentuk data seperti teks, gambar, dan tabel), veracity (kualitas dan keandalan data), serta value (nilai yang dapat diambil dari data). Pengolahan big data biasanya memakai sistem terdistribusi seperti Hadoop dan Spark.";
+
+  function perbaruiHitung() {
+    const n = materi.value.length;
+    hitung.textContent = n + " / 8000";
+    isi.style.width = Math.min(100, (n / 8000) * 100) + "%";
+  }
+  materi.addEventListener("input", perbaruiHitung);
+  $("contoh").addEventListener("click", () => {
+    materi.value = CONTOH;
+    perbaruiHitung();
+    materi.focus();
   });
 
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
+  const tebal = (x) => x.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
-  // Konversi markdown sederhana (poin dan **tebal**) menjadi HTML yang aman.
+  // Markdown sederhana → HTML aman: judul, poin, daftar bernomor, **tebal**
   function render(teks) {
-    const baris = esc(teks).split("\n");
-    let html = "", dalamList = false;
-    for (const b of baris) {
-      const t = b.trim();
-      const bold = (x) => x.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-      if (/^[-*•]\s+/.test(t)) {
-        if (!dalamList) { html += "<ul>"; dalamList = true; }
-        html += "<li>" + bold(t.replace(/^[-*•]\s+/, "")) + "</li>";
+    let html = "", jenis = null;
+    const tutup = () => { if (jenis) { html += "</" + jenis + ">"; jenis = null; } };
+    for (const baris of esc(teks).split("\n")) {
+      const t = baris.trim();
+      let m;
+      if (!t) { tutup(); continue; }
+      if ((m = t.match(/^#{1,6}\s+(.*)$/))) {
+        tutup(); html += "<h3>" + tebal(m[1]) + "</h3>";
+      } else if ((m = t.match(/^\*\*([^*]+)\*\*:?$/))) {
+        tutup(); html += "<h3>" + m[1] + "</h3>";
+      } else if ((m = t.match(/^[-*•]\s+(.*)$/))) {
+        if (jenis !== "ul") { tutup(); html += "<ul>"; jenis = "ul"; }
+        html += "<li>" + tebal(m[1]) + "</li>";
+      } else if ((m = t.match(/^\d+[.)]\s+(.*)$/))) {
+        if (jenis !== "ol") { tutup(); html += "<ol>"; jenis = "ol"; }
+        html += "<li>" + tebal(m[1]) + "</li>";
       } else {
-        if (dalamList) { html += "</ul>"; dalamList = false; }
-        if (t) html += "<p>" + bold(t.replace(/^#+\s*/, "")) + "</p>";
+        tutup(); html += "<p>" + tebal(t) + "</p>";
       }
     }
-    if (dalamList) html += "</ul>";
+    tutup();
     return html;
+  }
+
+  function tampil(keadaan) {
+    kosong.hidden = keadaan !== "kosong";
+    rangka.hidden = keadaan !== "muat";
+    galat.hidden = keadaan !== "galat";
+    hasil.hidden = keadaan !== "hasil";
+    salin.hidden = keadaan !== "hasil";
   }
 
   function tampilkanGalat(pesan) {
     galat.textContent = pesan;
-    galat.hidden = false;
-    hasil.hidden = true;
-    salin.hidden = true;
+    tampil("galat");
   }
 
   tombol.addEventListener("click", async () => {
-    galat.hidden = true;
     if (materi.value.trim().length < 50) {
       return tampilkanGalat("Tempelkan materi minimal 50 karakter.");
     }
+    const gaya = document.querySelector('input[name="gaya"]:checked').value;
     tombol.disabled = true;
     tombol.textContent = "Sedang meringkas…";
+    tampil("muat");
     try {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ materi: materi.value, gaya: gaya.value }),
+        body: JSON.stringify({ materi: materi.value, gaya }),
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Terjadi kesalahan.");
       teksMentah = data.hasil;
       hasil.innerHTML = render(data.hasil);
-      hasil.hidden = false;
-      salin.hidden = false;
+      hasil.querySelectorAll("strong").forEach((el, i) => {
+        el.style.setProperty("--d", 0.2 + i * 0.12 + "s");
+      });
+      tampil("hasil");
     } catch (e) {
       tampilkanGalat(e.message || "Tidak bisa terhubung ke server.");
     } finally {
@@ -194,10 +328,10 @@
     try {
       await navigator.clipboard.writeText(teksMentah);
       salin.textContent = "Tersalin";
-      setTimeout(() => (salin.textContent = "Salin ringkasan"), 1500);
     } catch (e) {
       salin.textContent = "Gagal menyalin";
     }
+    setTimeout(() => (salin.textContent = "Salin ringkasan"), 1500);
   });
 </script>
 </body>
